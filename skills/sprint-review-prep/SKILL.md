@@ -34,7 +34,7 @@ Done when every commit subject belongs to a merge request, or is listed as a dir
 
   ```bash
   glab api "projects/:fullpath/uploads/<secret>/<file>" > "$OUT/img/<iid>-<file>"
-  sips -g pixelWidth -g pixelHeight "$OUT/img/<iid>-<file>"
+  ~/.claude/skills/sprint-review-prep/image-size.mjs "$OUT"/img/*
   ```
 
 - **Route**: find the app route each screenshot shows in the `routeDirs` folders. Leave it out when you cannot confirm it.
