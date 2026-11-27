@@ -1,0 +1,5 @@
+{
+  "reviewEnds": "last friday 15:00",
+  "devUrl": "https://dev.example.com",
+  "routeDirs": ["src/routes"]
+}

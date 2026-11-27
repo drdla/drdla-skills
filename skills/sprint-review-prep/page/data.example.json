@@ -1,0 +1,114 @@
+{
+  "date": "06.03.26",
+  "cycle": 12,
+  "name": "Alex",
+  "avatar": "img/avatar.png",
+  "dev": "https://dev.example.com",
+  "kpis": [
+    { "value": 9, "label": "PRs" },
+    { "value": 6, "label": "Issues" },
+    { "value": 14, "label": "Story points" }
+  ],
+  "items": [
+    {
+      "id": "invoice-export",
+      "size": "major",
+      "what": "Customers export their invoices",
+      "benefit": "Accounting teams get their monthly file themselves, without a support request.",
+      "did": "The invoice list has an export menu: the filtered invoices download as XLSX or CSV.",
+      "demo": ["/invoices"],
+      "media": [
+        {
+          "src": "412-export-menu.png",
+          "w": 1440,
+          "h": 900,
+          "name": "Export menu",
+          "caption": "<b>Notice:</b> the new Export button at the top right, with XLSX first.",
+          "route": "/invoices"
+        },
+        {
+          "before": "415-before.png",
+          "after": "415-after.png",
+          "w": 1440,
+          "h": 900,
+          "name": "Filter summary",
+          "caption": "<b>Notice:</b> the line above the table now says how many invoices the export will hold.",
+          "route": "/invoices"
+        }
+      ],
+      "prep": {
+        "notVerified": true,
+        "done": [
+          "Added an export menu to the invoice list, with XLSX and CSV.",
+          "Wired the export endpoint so the file holds exactly the filtered invoices.",
+          "Added a line above the table that says how many invoices the export will hold.",
+          "Put XLSX first, because a re-saved CSV loses leading zeros in invoice numbers."
+        ],
+        "path": [
+          "<b>Invoices.</b> Set the date filter to last month.",
+          "<b>Export › XLSX.</b> The file downloads; open it and show the row count."
+        ],
+        "before": ["A DEV account with at least 20 invoices in the last month."],
+        "work": [
+          {
+            "issue": { "key": "APP-231", "title": "Export invoices from the invoice list", "url": "https://linear.app/example/issue/APP-231" },
+            "mrs": [
+              { "ref": "!412", "title": "Add the export menu to the invoice list", "url": "https://gitlab.com/example/app/-/merge_requests/412" },
+              { "ref": "!415", "title": "Show the export size above the table", "url": "https://gitlab.com/example/app/-/merge_requests/415" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty-history",
+      "size": "minor",
+      "what": "The order history says when it is empty",
+      "benefit": "Users see \"no changes yet\" where a blank area used to look like a loading error.",
+      "did": "An order without changes shows an empty state in its history tab.",
+      "media": [
+        {
+          "before": "420-before.png",
+          "after": "420-after.png",
+          "w": 1280,
+          "h": 800,
+          "name": "History tab",
+          "caption": "<b>Notice:</b> the blank panel on the left, the message on the right.",
+          "route": "/orders/{id}"
+        }
+      ],
+      "prep": {
+        "done": ["Added an empty state to the history tab, built from the shared component."],
+        "work": [
+          {
+            "issue": { "key": "APP-244", "title": "Order history looks broken when it is empty", "url": "https://linear.app/example/issue/APP-244" },
+            "mrs": [{ "ref": "!420", "title": "Add an empty state to the order history", "url": "https://gitlab.com/example/app/-/merge_requests/420" }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lint-rules",
+      "size": "minor",
+      "what": "Four more lint rules gate CI",
+      "benefit": "Missing alt text and leaked listeners are caught before review, not after release.",
+      "did": "Four lint rules moved from warning to error, each cleared across the codebase first.",
+      "prep": {
+        "done": [
+          "Cleared every finding of four lint rules across the codebase.",
+          "Moved the four rules from warning to error, one rule group per merge request.",
+          "Changed no behaviour."
+        ],
+        "work": [
+          {
+            "mrs": [
+              { "ref": "!417", "title": "Clear and enforce the alt text rule", "url": "https://gitlab.com/example/app/-/merge_requests/417" },
+              { "ref": "!418", "title": "Clear and enforce the two listener rules", "url": "https://gitlab.com/example/app/-/merge_requests/418" },
+              { "ref": "!421", "title": "Clear and enforce the sort compare rule", "url": "https://gitlab.com/example/app/-/merge_requests/421" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
