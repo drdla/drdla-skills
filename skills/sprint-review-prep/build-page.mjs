@@ -58,7 +58,8 @@ for (const item of data.items ?? []) {
   }
   const prep = item.prep ?? {};
   const isLink = (link, name) => isText(link?.[name]) && /^https:\/\//.test(link?.url ?? '');
-  if (!Array.isArray(prep.work) || prep.work.length === 0) errors.push(`${at}: prep.work is missing`);
+  if (!Array.isArray(prep.work)) errors.push(`${at}: prep.work must be a list; it is empty only for work outside git`);
+  else if (prep.work.length === 0) warnings.push(`${at}: prep.work is empty, which fits only work outside git`);
   else prep.work.forEach((group) => {
     if (group.issue && !isLink(group.issue, 'key')) errors.push(`${at}: each prep.work issue needs key and an https url`);
     if (!group.issue && !group.mrs?.length) errors.push(`${at}: a prep.work group needs an issue or merge requests`);
