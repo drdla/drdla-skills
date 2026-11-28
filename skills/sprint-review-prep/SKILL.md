@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Build the page the presenter shows in the sprint review. Each **entry** lets them say one sentence: "I made a major change where X happened, and the value for us is Y."
 
-The page opens on a cover: a click on the presenter plays the three figures in, then it fades to the list of entries. The page design is fixed: [`page/index.html`](page/index.html) is a finished template that reads everything from a `data.json` beside it. Your work is the data; the template is copied as it is.
+The page opens on a cover: the space key plays the three figures in, then it fades to the list of entries. The page design is fixed: [`page/index.html`](page/index.html) is a finished template that reads everything from a `data.json` beside it. Your work is the data; the template is copied as it is.
 
 The team's **settings** live in `~/.claude/sprint-review-prep.json`, outside this skill: `reviewEnds` (when the last review ended, as a git date), `devUrl` (where merged work runs) and `routeDirs` (the folders that hold the app routes). When the file is missing, copy [`settings.example.json`](settings.example.json) there and ask the presenter for the three values.
 

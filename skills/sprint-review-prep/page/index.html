@@ -7,17 +7,17 @@
 /* Layout: one-screen app. Left rail = the list (what + benefit, grouped by size). Right = stage for the selected entry, with a Present view for the audience and a Prep view for the presenter. */
 :root {
   --bg: #f4f5f6; --rail: #eceeef; --surface: #ffffff; --ink: #171c21; --muted: #5d666e;
-  --line: #d2d6d9; --accent: #1420c8; --accent-text: #1420c8; --accent-ink: #ffffff; --accent-soft: #d9ddff; --warn: #9a5b00; --gold-a: #ffd866; --gold-b: #f0a01e; --gold-ink: #3a2300; --gold-glow: rgb(240 160 30 / .35); --minor-bg: #d8dcdf;
+  --line: #d2d6d9; --accent: #1420c8; --accent-text: #1420c8; --accent-ink: #ffffff; --accent-soft: #d9ddff; --warn: #9a5b00; --gold-a: #ffd866; --gold-b: #f0a01e; --gold-ink: #3a2300; --gold-glow: rgb(240 160 30 / .35); --minor-bg: #d8dcdf; --active: #ffffff;
   --display: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #141618; --rail: #101214; --surface: #1c1f22; --ink: #e9ecee; --muted: #979fa6;
-  --line: #2c3034; --accent: #4a5cff; --accent-text: #95a0ff; --accent-ink: #ffffff; --accent-soft: #1a2060; --warn: #e0a548; --minor-bg: #292d32; color-scheme: dark } }
+  --line: #2c3034; --accent: #4a5cff; --accent-text: #95a0ff; --accent-ink: #ffffff; --accent-soft: #1a2060; --warn: #e0a548; --minor-bg: #292d32; --active: #363b41; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #141618; --rail: #101214; --surface: #1c1f22; --ink: #e9ecee; --muted: #979fa6;
-  --line: #2c3034; --accent: #4a5cff; --accent-text: #95a0ff; --accent-ink: #ffffff; --accent-soft: #1a2060; --warn: #e0a548; --minor-bg: #292d32; color-scheme: dark }
+  --line: #2c3034; --accent: #4a5cff; --accent-text: #95a0ff; --accent-ink: #ffffff; --accent-soft: #1a2060; --warn: #e0a548; --minor-bg: #292d32; --active: #363b41; color-scheme: dark }
 
 html, body { height: 100%; }
 body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); --railw: 380px; display: grid; grid-template-columns: var(--railw) minmax(0, 1fr); }
@@ -43,30 +43,29 @@ a { color: var(--accent-text); }
 .rail > header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .kpis { flex: none; margin: -6px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 var(--gr) 10px var(--gl); }
 .kpis div { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; padding: 0 8px; }
-.kpis div + div { border-left: 1px solid var(--line); }
-.kpis dd { margin: 0; font: 600 26px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.kpis div + div { border-left: 1px solid color-mix(in srgb, var(--muted) 40%, transparent); }
+.kpis dd { margin: 0; font: 300 26px/1.1 var(--display); font-variant-numeric: tabular-nums; }
 .kpis dt { font-size: 12px; color: var(--muted); }
 .railscroll { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .rail .meta { order: 2; flex: none; align-self: flex-start; margin: 0; position: relative; top: -8px; font-size: 12px; font-weight: 400; color: var(--muted); }
-.rail h1 { font: 600 20px/1.2 var(--display); margin: 0; display: flex; align-items: center; gap: 14px; }
+.rail h1 { font: 300 20px/1.2 var(--display); margin: 0; display: flex; align-items: center; gap: 14px; }
 .avatar { width: 48px; height: 48px; border-radius: 50%; flex: none; background: var(--surface); }
 .rail .sub { color: var(--muted); font-size: 13px; margin: 0; }
 /* Section headings are siblings of the entries so they can stack: each sticks below the ones before it and above the ones after it, and never leaves the list. */
 .sect { --h: 58px; position: sticky; top: calc(var(--i) * var(--h)); bottom: calc((var(--n) - 1 - var(--i)) * var(--h)); z-index: 2; flex: none;
   box-sizing: border-box; height: var(--h); width: calc(100% + var(--gl) + var(--gr)); margin: 14px 0 0 calc(-1 * var(--gl)); padding: 0 var(--gr) 0 calc(var(--gl) + 9px);
-  display: flex; align-items: center; gap: 12px; border: 0; cursor: pointer; text-align: left; font: 600 18px/1.2 var(--display); background: var(--minor-bg); color: var(--ink); }
+  display: flex; align-items: center; gap: 12px; border: 0; cursor: pointer; text-align: left; font: 300 18px/1.2 var(--display); background: var(--minor-bg); color: var(--ink); }
 .sect:first-child { margin-top: 0; }
 .sect:focus-visible { outline-offset: -3px; }
 .count { box-sizing: border-box; min-width: 30px; height: 30px; padding: 0 9px; border-radius: 99px; display: inline-grid; place-items: center; font: 500 16px/1 var(--body); font-variant-numeric: tabular-nums; background: var(--ink); color: var(--minor-bg); }
 .sect.major .count { background: var(--gold-ink); color: #fff; }
-.sect.major { background: linear-gradient(160deg, var(--gold-a), var(--gold-b)); color: var(--gold-ink); }
-.entry { display: block; width: calc(100% + var(--gl) + var(--gr)); margin-left: calc(-1 * var(--gl)); text-align: left; background: none; border: 0; border-radius: 0; padding: 10px var(--gr) 10px var(--gl); scroll-margin: 124px 0 66px; cursor: pointer; opacity: .5; transition: opacity .12s ease; }
+.sect.major { background: linear-gradient(160deg, var(--gold-a), var(--gold-b)); color: var(--gold-ink); font-weight: 400; }
+.entry { display: block; width: calc(100% + var(--gl) + var(--gr)); margin-left: calc(-1 * var(--gl)); text-align: left; background: none; border: 0; border-radius: 0; padding: 15px var(--gr) 15px var(--gl); scroll-margin: 124px 0 66px; cursor: pointer; opacity: .5; transition: opacity .12s ease; }
 .entry:hover, .entry:focus-visible { opacity: .85; }
 .entry:focus-visible { outline-offset: -2px; }
-.entry[aria-current="true"] { background: color-mix(in srgb, var(--surface) 55%, transparent); opacity: 1; }
-.entry .what { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; font-weight: 600; line-height: 1.3; }
-.entry .benefit { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 2px; }
+.entry[aria-current="true"] { background: color-mix(in srgb, var(--active) 90%, transparent); opacity: 1; }
+.entry .what { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; font-weight: 300; line-height: 1.35; }
 .how { flex: none; font: normal 26px/1 "Material Symbols Rounded"; font-variation-settings: "FILL" 0, "wght" 200; width: 26px; height: 26px; overflow: hidden; color: var(--muted); margin: -3px -8px 0 0; }
 .entry[aria-current="true"] .how { color: var(--accent-text); }
 .rail footer { flex: none; color: var(--muted); font-size: 12px; padding: 12px var(--gr) 12px var(--gl); }
@@ -87,13 +86,13 @@ kbd { font: 500 11px var(--mono); border: 1px solid var(--line); border-radius: 
 .chip.warn { border-color: var(--warn); color: var(--warn); font-size: 11.5px; padding: 1px 8px; }
 .sechead { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 62ch; }
 .badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 20px 4px 12px; border-radius: 99px; color: var(--gold-ink);
-  background: linear-gradient(160deg, var(--gold-a), var(--gold-b)); font: 600 22px/1 var(--display); letter-spacing: .01em;
+  background: linear-gradient(160deg, var(--gold-a), var(--gold-b)); font: 500 22px/1 var(--display); letter-spacing: .01em;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 -1px 0 rgb(0 0 0 / .12), 0 2px 10px var(--gold-glow); }
 .badge .ico { font: normal 36px/1 "Material Symbols Rounded"; font-variation-settings: "FILL" 1, "wght" 400; width: 36px; height: 36px; overflow: hidden; }
 .viewtoggle { flex: none; white-space: nowrap; border: 0; background: none; cursor: pointer; padding: 14px 28px; margin: -8px -12px -8px 0; border-radius: 6px; font-size: 12px; color: var(--muted); opacity: .7; }
 .viewtoggle:hover, .viewtoggle:focus-visible { opacity: 1; }
 .viewtoggle.back { display: inline-flex; align-items: center; gap: 8px; opacity: 1; margin: 0; padding: 8px 16px 8px 12px; border-radius: 99px; font-size: 14px; font-weight: 500; color: var(--accent-ink); background: var(--accent); }
-.did { font: 500 clamp(24px, 2.6vw, 36px)/1.25 var(--display); margin: 0; text-align: center; text-wrap: balance; }
+.did { font: 300 clamp(24px, 2.6vw, 36px)/1.25 var(--display); margin: 0; text-align: center; text-wrap: balance; }
 .msym { font: normal 1.2em/1 "Material Symbols Rounded"; font-variation-settings: "FILL" 1, "wght" 400; width: 1em; height: 1em; overflow: hidden; flex: none; }
 .value { --fs: clamp(17px, 1.5vw, 21px); flex: none; min-height: calc(var(--fs) * 2.8); display: flex; align-items: stretch; justify-content: center; width: fit-content; max-width: 100%; box-sizing: border-box; margin-inline: auto; padding: 0 30px 0 22px; border: 1px solid color-mix(in srgb, var(--accent) 64%, var(--bg)); border-radius: 99px;
   position: relative; z-index: 1; background: color-mix(in srgb, var(--bg) 60%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
@@ -205,28 +204,27 @@ a.url:hover { opacity: 1; text-decoration: underline; }
   .stage { padding: 0; }
   .rail footer { display: none; }
 }
-/* Cover: a cream opening screen in every theme. A click on the presenter plays the three figures in, fires confetti, then fades to the list. */
+/* Cover: a cream opening screen in every theme. The space key, or a click on the hint at the bottom, plays the three figures in, fires confetti, then fades to the list. */
 .cover { --c-ink: #1f1a14; --c-muted: #6f6659; position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #efe7da; color: var(--c-ink); color-scheme: light;
   display: grid; place-items: center; transition: opacity 1000ms ease; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .cover.out { opacity: 0; pointer-events: none; }
 .cover-cycle { position: absolute; top: max(64px, env(safe-area-inset-top, 0px)); left: 0; right: 0; width: fit-content; margin: 0 auto; padding: 7px 24px 8px; border: 2px solid #c8b9a1; border-radius: 99px; font: 500 26px/1.2 var(--display); color: #a89c8b; }
 .cover-cycle:empty { display: none; }
-.cover-hero { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 36px; padding: 16px 24px; border: 0; border-radius: 24px; background: none; color: inherit; cursor: pointer;
+.cover-hero { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 36px; padding: 16px 24px;
   transition: transform 700ms cubic-bezier(.3, 0, .2, 1); }
-.cover-avatar { width: 168px; height: 168px; border-radius: 50%; background: #e2d8c8; outline: 3px solid #c8b9a1; outline-offset: 5px; transition: transform 200ms ease; }
-.cover-hero:hover .cover-avatar { transform: scale(1.04); }
+.cover-avatar { width: 168px; height: 168px; border-radius: 50%; background: #e2d8c8; outline: 3px solid #c8b9a1; outline-offset: 5px; }
 /* The cover's heading is set in a display serif: a quiet italic lead-in, then the name large. */
 .cover-who { --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif; display: flex; flex-direction: column; align-items: center; gap: 0; }
 .cover-by { font: italic 400 clamp(24px, 3vw, 36px)/1 var(--serif); color: var(--c-muted); }
 .cover-name { font: 600 clamp(48px, 7vw, 84px)/1.05 var(--serif); letter-spacing: -0.015em; }
-.cover-hint { grid-area: 1 / 1; align-self: end; margin: 0 0 max(36px, env(safe-area-inset-bottom, 0px)); font-size: 14px; color: var(--c-muted); transition: opacity 300ms ease; }
-.cover[data-state] .cover-hero { transform: translateY(calc(-50vh + 250px)) scale(.64); cursor: default; }
-.cover[data-state] .cover-hero:hover .cover-avatar { transform: none; }
-.cover[data-state] .cover-hint { opacity: 0; }
+.cover-hint { grid-area: 1 / 1; align-self: end; margin: 0 0 max(36px, env(safe-area-inset-bottom, 0px)); padding: 8px 16px; border: 0; border-radius: 99px; background: none; font: inherit; font-size: 14px; color: var(--c-muted); cursor: pointer; transition: opacity 300ms ease, color 150ms ease; }
+.cover-hint:hover { color: var(--c-ink); }
+.cover[data-state] .cover-hero { transform: translateY(calc(-50vh + 250px)) scale(.64); }
+.cover[data-state] .cover-hint { opacity: 0; pointer-events: none; }
 .cover-kpis { position: absolute; top: max(44%, 385px); left: 0; right: 0; margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 980px; padding-inline: 16px; }
 /* Each figure waits beyond the right edge of the screen; slideIn() moves it in and lets it push the figures before it. */
 .cover-kpis div { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; transform: translateX(100vw); }
-.cover-kpis dd { margin: 0; display: inline-flex; font: 600 clamp(56px, 11vw, 128px)/1 var(--display); font-variant-numeric: tabular-nums; }
+.cover-kpis dd { margin: 0; display: inline-flex; font: 500 clamp(56px, 11vw, 128px)/1 var(--display); font-variant-numeric: tabular-nums; }
 .cover-kpis dt { font: 500 clamp(15px, 2vw, 22px)/1.2 var(--display); color: var(--c-muted); }
 /* The figure lands with a small bump once it has counted up. */
 .cover-kpis dd.landed { animation: land 420ms cubic-bezier(.2, .7, .2, 1); }
@@ -237,12 +235,12 @@ a.url:hover { opacity: 1; text-decoration: underline; }
 
 <div class="cover" id="cover">
   <p class="cover-cycle" id="coverCycle"></p>
-  <button class="cover-hero" id="coverStart" type="button">
+  <div class="cover-hero">
     <img class="cover-avatar" id="coverAvatar" alt="" width="168" height="168">
     <span class="cover-who"><span class="cover-by">Shipped by</span><span class="cover-name" id="coverName"></span></span>
-  </button>
+  </div>
   <dl class="cover-kpis" id="coverKpis"></dl>
-  <p class="cover-hint">Press space to start</p>
+  <button class="cover-hint" id="coverStart" type="button">Press space to start</button>
   <canvas class="cover-confetti" id="confetti"></canvas>
 </div>
 <nav class="rail" aria-label="Sprint review entries">
@@ -275,8 +273,7 @@ function renderList() {
     const rows = DATA.items.filter(i => i.size === size);
     return `<button class="sect ${size}" data-sect="${size}" style="--i:${n};--n:${sizes.length}"><span class="count">${rows.length}</span><span>${cap(size)} Changes</span></button>` +
       rows.map(i => `<button class="entry" data-id="${i.id}" aria-current="${i.id === state.id}">
-        <span class="what"><span>${i.what}</span>${i.how === 'mention' ? '' : `<span class="how" role="img" title="${HOW[i.how]}" aria-label="${HOW[i.how]}">${i.how === 'demo' ? 'play_circle' : 'compare'}</span>`}</span>
-        <span class="benefit">${i.benefit}</span></button>`).join('');
+        <span class="what"><span>${i.what}</span>${i.how === 'mention' ? '' : `<span class="how" role="img" title="${HOW[i.how]}" aria-label="${HOW[i.how]}">${i.how === 'demo' ? 'play_circle' : 'compare'}</span>`}</span></button>`).join('');
   }).join('');
 }
 
@@ -509,7 +506,7 @@ function leaveCover() {
 function countUp(kpi) {
   const figure = kpi.querySelector('dd'), target = +figure.dataset.value;
   if (calm || !Number.isInteger(target) || target < 1) { figure.textContent = figure.dataset.value; return Promise.resolve(); }
-  const duration = Math.min(500 + target * 70, 7000), start = performance.now();
+  const duration = Math.min(400 + target * 56, 5600), start = performance.now();
   return new Promise(done => {
     (function frame(now) {
       const t = Math.min((now - start) / duration, 1), shown = Math.min(target, Math.floor(target * (1 - (1 - t) ** 1.6) + 0.001));
@@ -545,17 +542,31 @@ function confetti() {
     })(start);
   });
 }
-// Slides figure n in from the right edge. The figures shown so far rest centred as a group, each half a column right of its own column per figure still missing. They stay there until the arriving figure is one column away, then move with it at its speed, so it reads as a push.
+// Slides figure n in from the right edge. The figures shown so far rest centred as a group, each half a column right of its own column per figure still missing.
+// The push is a collision: the group stays put until the arriving figure has closed in past the final gap (by SQUEEZE of a column), then a stiff, critically damped spring between them sets the group moving from standstill. It accelerates, the squeeze springs back out, and both settle at the final spacing.
+const SQUEEZE = 0.22, SPRING = 25;
 function slideIn(kpis, n) {
-  const column = kpis[n].offsetWidth, rest = (kpis.length - n) / 2 * column, target = rest - column / 2, from = innerWidth;
-  const place = x => kpis.slice(0, n + 1).forEach((kpi, j) => { kpi.style.transform = `translateX(${j === n ? x : Math.min(rest, x)}px)`; });
-  if (calm) { place(target); return Promise.resolve(); }
+  const column = kpis[n].offsetWidth, rest = (kpis.length - n) / 2 * column, target = rest - column / 2, from = innerWidth, squeeze = SQUEEZE * column;
+  const place = (x, p) => kpis.slice(0, n + 1).forEach((kpi, j) => { kpi.style.transform = `translateX(${j === n ? x : p}px)`; });
+  if (calm) { place(target, target); return Promise.resolve(); }
+  const xAt = t => from + (target - from) * (1 - (1 - Math.min(t, 1)) ** 3);
   return new Promise(done => {
-    const start = performance.now(), ms = 1000;
+    const start = performance.now(), ms = 800;
+    let p = rest, v = 0, touched = n === 0, last = start, xPrev = from;
     (function frame(now) {
-      const t = Math.min((now - start) / ms, 1);
-      place(from + (target - from) * (1 - (1 - t) ** 3));
-      if (t < 1 && cover.isConnected) requestAnimationFrame(frame); else done();
+      const t = (now - start) / ms, x = xAt(t);
+      // Integrate in 4 ms steps so the stiff spring stays stable at any frame rate.
+      const steps = Math.max(1, Math.ceil((now - last) / 4)), dt = (now - last) / 1000 / steps;
+      for (let s = 1; s <= steps; s++) {
+        const xs = xPrev + (x - xPrev) * s / steps, vx = (x - xPrev) / ((now - last) / 1000 || 1);
+        if (!touched && p - xs >= squeeze) touched = true;
+        if (touched) { v += (-SPRING * SPRING * (p - xs) - 2 * SPRING * (v - vx)) * dt; p += v * dt; }
+      }
+      last = now; xPrev = x;
+      place(x, n === 0 ? x : p);
+      const settled = t >= 1 && Math.abs(p - x) < 0.3 && Math.abs(v) < 4;
+      if ((settled || n === 0 && t >= 1 || t > 2) || !cover.isConnected) { place(target, target); return done(); }
+      requestAnimationFrame(frame);
     })(start);
   });
 }
@@ -569,7 +580,7 @@ async function playCover() {
     if (gone()) return;
     await slideIn(kpis, n);
     await countUp(kpi);
-    await wait(calm ? 0 : 450);
+    await wait(calm ? 0 : 250);
   }
   await wait(calm ? 1500 : 500);
   if (gone()) return;
