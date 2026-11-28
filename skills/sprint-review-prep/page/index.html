@@ -460,7 +460,7 @@ function playIntro(delay = 500) {
     // The value stays alone long enough to be read before the visual arrives.
     stage.dataset.intro = 'value';
     // The "No visual change" illustration needs less of a build-up than a screenshot.
-    await sleep(stage.querySelector('.novisual') ? 1100 : 1400);
+    await sleep(stage.querySelector('.novisual') ? 900 : 1400);
     if (run.over) return;
     stage.dataset.intro = 'content';
     // The content fades for 800 ms; the demo link waits 600 ms more.
