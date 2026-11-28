@@ -1,13 +1,13 @@
 <title>Sprint Review Stage</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,200..400,0..1,0&icon_names=arrow_back,auto_awesome,chevron_left,chevron_right,compare,diamond,history,play_circle,trophy&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,200..400,0..1,0&icon_names=arrow_back,auto_awesome,chevron_left,chevron_right,compare,diamond,history,play_circle&display=block">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,600;1,8..60,400&display=swap">
 <style>
 /* Layout: one-screen app. Left rail = the list (what + benefit, grouped by size). Right = stage for the selected entry, with a Present view for the audience and a Prep view for the presenter. */
 :root {
   --bg: #f4f5f6; --rail: #eceeef; --surface: #ffffff; --ink: #171c21; --muted: #5d666e;
-  --line: #d2d6d9; --accent: #1420c8; --accent-text: #1420c8; --accent-ink: #ffffff; --accent-soft: #d9ddff; --warn: #9a5b00; --gold-a: #ffd866; --gold-b: #f0a01e; --gold-ink: #3a2300; --gold-glow: rgb(240 160 30 / .35); --minor-bg: #d8dcdf; --active: #ffffff;
+  --line: #d2d6d9; --accent: #1420c8; --accent-text: #1420c8; --accent-ink: #ffffff; --accent-soft: #d9ddff; --warn: #9a5b00; --gold-a: #ffd866; --gold-b: #f0a01e; --gold-ink: #3a2300; --minor-bg: #d8dcdf; --active: #ffffff;
   --display: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -87,8 +87,9 @@ kbd { font: 500 11px var(--mono); border: 1px solid var(--line); border-radius: 
 .sechead { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 62ch; }
 .badge { display: inline-flex; align-items: center; gap: 8px; padding: 4px 20px 4px 12px; border-radius: 99px; color: var(--gold-ink);
   background: linear-gradient(160deg, var(--gold-a), var(--gold-b)); font: 500 22px/1 var(--display); letter-spacing: .01em;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 -1px 0 rgb(0 0 0 / .12), 0 2px 10px var(--gold-glow); }
-.badge .ico { font: normal 36px/1 "Material Symbols Rounded"; font-variation-settings: "FILL" 1, "wght" 400; width: 36px; height: 36px; overflow: hidden; }
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 -1px 0 rgb(0 0 0 / .12); }
+.badge .ico { width: 36px; height: 36px; flex: none; fill: currentColor; }
+.badge .ico .line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 .viewtoggle { flex: none; white-space: nowrap; border: 0; background: none; cursor: pointer; padding: 14px 28px; margin: -8px -12px -8px 0; border-radius: 6px; font-size: 12px; color: var(--muted); opacity: .7; }
 .viewtoggle:hover, .viewtoggle:focus-visible { opacity: 1; }
 .viewtoggle.back { display: inline-flex; align-items: center; gap: 8px; opacity: 1; margin: 0; padding: 8px 16px 8px 12px; border-radius: 99px; font-size: 14px; font-weight: 500; color: var(--accent-ink); background: var(--accent); }
@@ -319,6 +320,9 @@ const NO_VISUAL = `<div class="novisual"><figure>
   <figcaption>No visual change</figcaption>
 </figure></div>`;
 
+// The badge's trophy: one solid shape for the cup, its stem and the flared foot, plus two scrolled handles in line.
+const TROPHY = '<svg class="ico" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5h14c.1 4-.5 7.800-2.400 10.400-1.100 1.500-2.300 2.400-3.700 2.800v.1c.1 3.200 1.300 5 4.100 6.200V26H11v-1.500c2.800-1.200 4-3 4.100-6.200v-.1c-1.400-.4-2.600-1.300-3.700-2.800C9.500 12.800 8.900 9 9 5z"/><path class="line" d="M9.200 7.500c-2.700-.6-4.700.3-4.700 2.400 0 2.300 2.500 4.100 5.700 4.500M22.800 7.500c2.700-.6 4.700.3 4.700 2.400 0 2.300-2.500 4.100-5.700 4.500"/></svg>';
+
 function urlHtml(route) {
   if (!route) return '<span class="url" aria-hidden="true">&nbsp;</span>';
   const text = DATA.dev.replace('https://', '') + route;
@@ -374,7 +378,7 @@ function renderStage(morph) {
   const oldFrame = oldBox?.querySelector('.frame');
   const from = oldFrame && { frame: oldFrame, width: oldBox.offsetWidth, height: oldFrame.offsetHeight, tint: oldBox.querySelector('.glow').style.backgroundColor };
   stage.innerHTML = `<div class="top">
-      <div class="chips">${i.size === 'major' ? `<span class="badge"><span class="ico" aria-hidden="true">trophy</span>Major Change</span>` : `<span class="chip minor">Minor Change</span>`}${demoHtml(i)}</div>
+      <div class="chips">${i.size === 'major' ? `<span class="badge">${TROPHY}Major Change</span>` : `<span class="chip minor">Minor Change</span>`}${demoHtml(i)}</div>
       <button class="viewtoggle${state.view === 'prep' ? ' back' : ''}" data-view="${state.view === 'present' ? 'prep' : 'present'}" aria-pressed="${state.view === 'prep'}">${state.view === 'present' ? 'Notes' : '<span class="msym" aria-hidden="true">arrow_back</span>Back to presenting'}</button>
     </div>
     <h2 class="did">${i.did}</h2>
