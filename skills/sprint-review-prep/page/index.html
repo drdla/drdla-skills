@@ -108,6 +108,17 @@ kbd { font: 500 11px var(--mono); border: 1px solid var(--line); border-radius: 
 .url { display: block; margin: 0 0 4px 8px; position: relative; top: -2px; z-index: 1; font: 400 12px var(--mono); color: color-mix(in srgb, var(--ink) 65%, var(--muted)); opacity: .9; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.url:hover { opacity: 1; text-decoration: underline; }
 
+/* Intro of an entry: the stage starts with only its badge, the heading is typed at the centre of the page and moves up, then the value fades in, then the rest, and last the demo link slides out from behind the badge. data-intro names the step: type, value, content, link. */
+/* Only the later steps animate: the first one must hide the freshly rendered stage at once. */
+.stage:is([data-intro="value"], [data-intro="content"]) > * { transition: opacity .45s ease; }
+.stage[data-intro="content"] > * { transition: opacity .8s ease-in; }
+.stage[data-intro="type"] > :not(.did, .top), .stage[data-intro="value"] > :not(.did, .value, .top) { opacity: 0; pointer-events: none; }
+.chips > :first-child { position: relative; z-index: 1; }
+.stage[data-intro="link"] .livelink { transition: transform .5s cubic-bezier(.3, 0, .2, 1), opacity .3s ease; }
+.stage:is([data-intro="type"], [data-intro="value"], [data-intro="content"]) .livelink { transform: translateX(-70%); opacity: 0; }
+.did .untyped { opacity: 0; }
+.did .typed.cur { box-shadow: 2px 0 0 var(--accent-text); }
+
 /* Before/after slider */
 .shotbox { width: min(100%, calc(64vh * var(--w) / var(--h))); min-width: 0; }
 .frame { width: 100%; aspect-ratio: var(--w) / var(--h); max-width: 100%; position: relative; overflow: hidden; border-radius: 12px; background: var(--surface); box-shadow: 0 2px 6px rgb(0 0 0 / .3), 0 12px 32px rgb(0 0 0 / .18); }
@@ -357,6 +368,7 @@ function demoHtml(i) {
 
 // morph: the stage keeps its entry and only the image changes, so the frame grows or shrinks from the previous image's size while that image fades out.
 function renderStage(morph) {
+  intro?.skip();
   const i = item();
   const oldBox = morph && !matchMedia('(prefers-reduced-motion: reduce)').matches ? stage.querySelector('.shotbox') : null;
   const oldFrame = oldBox?.querySelector('.frame');
@@ -388,6 +400,72 @@ function renderStage(morph) {
     glow.offsetWidth;
   }
   tintGlow();
+}
+
+// Plays the intro of the entry on the stage. The heading keeps its final layout the whole time: its text sits in hidden spans and moves letter by letter into visible ones, so no line reflows while it is typed.
+let intro = null;
+function playIntro(delay = 500) {
+  intro?.skip();
+  const heading = stage.querySelector('.did'), main = document.querySelector('.main');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || state.view !== 'present' || !heading) return;
+  const html = heading.innerHTML, run = { over: false, timer: 0 };
+  const sleep = ms => new Promise(next => { run.timer = setTimeout(next, ms); });
+  run.skip = () => {
+    if (run.over) return;
+    run.over = true;
+    clearTimeout(run.timer);
+    heading.getAnimations().forEach(a => a.cancel());
+    heading.style.transform = '';
+    if (heading.isConnected) heading.innerHTML = html;
+    delete stage.dataset.intro;
+    if (intro === run) intro = null;
+  };
+  intro = run;
+  const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT), parts = [];
+  while (walker.nextNode()) parts.push(walker.currentNode);
+  const pairs = parts.map(node => {
+    const typed = document.createElement('span'), untyped = document.createElement('span');
+    typed.className = 'typed'; untyped.className = 'untyped'; untyped.textContent = node.textContent;
+    node.replaceWith(typed, untyped);
+    return { typed, untyped, chars: Array.from(untyped.textContent) };
+  });
+  stage.dataset.intro = 'type';
+  const box = main.getBoundingClientRect(), at = heading.getBoundingClientRect();
+  const lift = box.top + main.clientHeight / 2 - (at.top + at.height / 2);
+  heading.style.transform = `translateY(${lift}px)`;
+  (async () => {
+    await sleep(delay);
+    const total = pairs.reduce((sum, pair) => sum + pair.chars.length, 0), per = Math.min(32, 2200 / Math.max(total, 1));
+    for (const pair of pairs) {
+      pair.typed.classList.add('cur');
+      for (let n = 1; n <= pair.chars.length; n++) {
+        if (run.over) return;
+        pair.typed.textContent = pair.chars.slice(0, n).join('');
+        pair.untyped.textContent = pair.chars.slice(n).join('');
+        await sleep(per);
+      }
+      pair.typed.classList.remove('cur');
+    }
+    await sleep(750);
+    if (run.over) return;
+    heading.animate({ transform: [`translateY(${lift}px)`, 'translateY(0)'] }, { duration: 550, easing: 'cubic-bezier(.3, 0, .2, 1)' });
+    heading.style.transform = '';
+    // The move takes 550 ms; the value follows a beat after the heading has landed.
+    await sleep(900);
+    if (run.over) return;
+    // The value stays alone long enough to be read before the visual arrives.
+    stage.dataset.intro = 'value';
+    // The "No visual change" illustration needs less of a build-up than a screenshot.
+    await sleep(stage.querySelector('.novisual') ? 1100 : 1400);
+    if (run.over) return;
+    stage.dataset.intro = 'content';
+    // The content fades for 800 ms; the demo link waits 600 ms more.
+    await sleep(1400);
+    if (run.over) return;
+    stage.dataset.intro = 'link';
+    await sleep(550);
+    run.skip();
+  })();
 }
 
 // The glow takes the average colour of the image it sits behind, read from a small copy drawn to a canvas.
@@ -441,10 +519,12 @@ function stepMedia(step) {
 
 function select(id, fromHash) {
   if (!DATA.items.some(i => i.id === id)) return;
-  if (id !== state.id) state.view = 'present';
+  const entered = id !== state.id;
+  if (entered) state.view = 'present';
   state.id = id; state.media = 0;
   renderList(); renderStage();
   document.querySelector('.main').scrollTop = 0;
+  if (entered) playIntro();
   list.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
   if (!fromHash) history.replaceState(null, '', '#' + id);
 }
@@ -474,6 +554,7 @@ document.addEventListener('keydown', e => {
     else if ((e.key === 'Enter' || e.key === ' ') && e.target !== coverStart) { e.preventDefault(); playCover(); }
     return;
   }
+  if (intro && e.key === ' ') { e.preventDefault(); intro.skip(); return; }
   const n = DATA.items.findIndex(i => i.id === state.id), ba = stage.querySelector('.ba');
   const ordered = [...DATA.items.filter(i => i.size === 'major'), ...DATA.items.filter(i => i.size === 'minor')];
   const at = ordered.findIndex(i => i.id === state.id);
@@ -501,6 +582,8 @@ function leaveCover() {
   if (cover.classList.contains('out')) return;
   cover.classList.add('out');
   setTimeout(() => cover.remove(), calm ? 0 : 1000);
+  // The first entry starts its intro once most of the cover has faded.
+  playIntro(1200);
 }
 // Counts from 0 through every whole number up to the figure. A higher figure takes longer, and the count slows as it nears the end.
 function countUp(kpi) {
@@ -615,6 +698,7 @@ async function init() {
   state.id = DATA.items[0]?.id;
   renderList(); renderStage();
   if (location.hash) select(location.hash.slice(1), true);
+  if (!cover.isConnected && !intro) playIntro();
 }
 init();
 </script>
