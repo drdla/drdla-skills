@@ -152,7 +152,7 @@ img/         the screenshots and avatar.png
 - `name`: the presenter's first name, from `git config user.name`.
 - `avatar`: `img/avatar.png`, downloaded from the `avatar_url` of `glab api user` with its size parameter set to `s=512`.
 - `dev`: the `devUrl` setting.
-- `kpis`: three figures, as whole numbers; the cover counts each one up. **PRs** is the count of merge requests merged in the window, **Issues** the count of distinct Linear issues behind the entries, **Story points** the sum of those issues' estimates.
+- `kpis`: three figures, as whole numbers; the cover counts each one up. Write their labels in title case, as below. **PRs** is the count of merge requests merged in the window, **Issues** the count of distinct Linear issues behind the entries, **Story Points** the sum of those issues' estimates.
 
 Image paths in `media` are file names inside `img/`; `w` and `h` are the pixel size.
 

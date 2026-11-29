@@ -7,7 +7,7 @@
   "kpis": [
     { "value": 9, "label": "PRs" },
     { "value": 6, "label": "Issues" },
-    { "value": 14, "label": "Story points" }
+    { "value": 14, "label": "Story Points" }
   ],
   "items": [
     {
