@@ -185,7 +185,7 @@ img/         the screenshots and the avatars
 
 - `date`: the review date as `DD.MM.YY`.
 - `cycle`: the number of the current Linear cycle, from `list_cycles` with type "current" for the team most of the issues belong to.
-- `name`: "Team" and the `team` setting: "Team APP". The cover reads "Shipped by Team OEO".
+- `name`: "Team" and the `team` setting: "Team APP". The cover reads "Shipped by Team APP".
 - `people`: the `people` list of `mrs.json`, as it is: the members in the order of the `members` setting, then the guests. The cover shows one avatar per member, each overlapping the one before, also for a member without a merge request in the window; a guest appears only on their entries. Add a person who only did work outside git, with an `id` and a `name`; without an `avatar` the page shows their initials.
 - `dev`: the `devUrl` setting.
 - `kpis`: three figures, as whole numbers; the cover counts each one up. Write their labels in title case, as below. **PRs** is the count of merge requests in `mrs.json`, **Issues** the count of distinct Linear issues behind them, **Story Points** the sum of those issues' estimates. An issue outside the window that an entry only links to counts in neither.
