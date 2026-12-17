@@ -7,5 +7,6 @@
   "repos": ["~/code/webapp", "~/code/api"],
   "reviewEnds": "last friday 15:00",
   "devUrl": "https://dev.example.com",
-  "routeDirs": ["src/routes"]
+  "routeDirs": ["src/routes"],
+  "inputChannel": "app-sprint-review-input"
 }
