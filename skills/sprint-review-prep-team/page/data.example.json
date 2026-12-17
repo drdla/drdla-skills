@@ -1,0 +1,237 @@
+{
+  "date": "06.03.26",
+  "cycle": 12,
+  "name": "Team APP",
+  "people": [
+    {
+      "id": "alex.example",
+      "name": "Alex",
+      "avatar": "img/alex.example.png"
+    },
+    {
+      "id": "sam.example",
+      "name": "Sam",
+      "avatar": "img/sam.example.png"
+    },
+    {
+      "id": "kim.example",
+      "name": "Kim",
+      "guest": true
+    }
+  ],
+  "dev": "https://dev.example.com",
+  "kpis": [
+    {
+      "value": 14,
+      "label": "PRs"
+    },
+    {
+      "value": 8,
+      "label": "Issues"
+    },
+    {
+      "value": 21,
+      "label": "Story Points"
+    }
+  ],
+  "items": [
+    {
+      "id": "invoice-export",
+      "size": "major",
+      "by": [
+        "alex.example",
+        "sam.example"
+      ],
+      "what": "Customers export their invoices",
+      "benefit": "Accounting teams get their monthly file themselves, without a support request.",
+      "did": "The invoice list has an export menu: the filtered invoices download as XLSX or CSV.",
+      "demo": [
+        "/invoices"
+      ],
+      "media": [
+        {
+          "src": "412-export-menu.png",
+          "w": 1440,
+          "h": 900,
+          "name": "Export menu",
+          "caption": "<b>Notice:</b> the new Export button at the top right, with XLSX first.",
+          "route": "/invoices"
+        },
+        {
+          "before": "415-before.png",
+          "after": "415-after.png",
+          "w": 1440,
+          "h": 900,
+          "name": "Filter summary",
+          "caption": "<b>Notice:</b> the line above the table now says how many invoices the export will hold.",
+          "route": "/invoices"
+        }
+      ],
+      "prep": {
+        "notVerified": true,
+        "done": [
+          "Added an export menu to the invoice list, with XLSX and CSV.",
+          "Built the export endpoint: it writes exactly the filtered invoices, up to 50,000 rows.",
+          "Added a line above the table that says how many invoices the export will hold.",
+          "Put XLSX first, because a re-saved CSV loses leading zeros in invoice numbers."
+        ],
+        "path": [
+          "<b>Invoices.</b> Set the date filter to last month.",
+          "<b>Export › XLSX.</b> The file downloads; open it and show the row count."
+        ],
+        "before": [
+          "A DEV account with at least 20 invoices in the last month."
+        ],
+        "work": [
+          {
+            "issue": {
+              "key": "APP-231",
+              "title": "Export invoices from the invoice list",
+              "url": "https://linear.app/example/issue/APP-231"
+            },
+            "mrs": [
+              {
+                "ref": "!412",
+                "title": "Add the export menu to the invoice list",
+                "url": "https://gitlab.com/example/webapp/-/merge_requests/412"
+              },
+              {
+                "ref": "!415",
+                "title": "Show the export size above the table",
+                "url": "https://gitlab.com/example/webapp/-/merge_requests/415"
+              }
+            ]
+          },
+          {
+            "issue": {
+              "key": "APP-230",
+              "title": "Export endpoint for filtered invoices",
+              "url": "https://linear.app/example/issue/APP-230"
+            },
+            "mrs": [
+              {
+                "ref": "!977",
+                "title": "Add the invoice export endpoint",
+                "url": "https://gitlab.com/example/api/-/merge_requests/977"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty-history",
+      "size": "minor",
+      "by": [
+        "alex.example"
+      ],
+      "what": "The order history says when it is empty",
+      "benefit": "Users see \"no changes yet\" where a blank area used to look like a loading error.",
+      "did": "An order without changes shows an empty state in its history tab.",
+      "media": [
+        {
+          "before": "420-before.png",
+          "after": "420-after.png",
+          "w": 1280,
+          "h": 800,
+          "name": "History tab",
+          "caption": "<b>Notice:</b> the blank panel on the left, the message on the right.",
+          "route": "/orders/{id}"
+        }
+      ],
+      "prep": {
+        "done": [
+          "Added an empty state to the history tab, built from the shared component."
+        ],
+        "work": [
+          {
+            "issue": {
+              "key": "APP-244",
+              "title": "Order history looks broken when it is empty",
+              "url": "https://linear.app/example/issue/APP-244"
+            },
+            "mrs": [
+              {
+                "ref": "!420",
+                "title": "Add an empty state to the order history",
+                "url": "https://gitlab.com/example/app/-/merge_requests/420"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "reminder-rules",
+      "size": "minor",
+      "by": [
+        "sam.example"
+      ],
+      "what": "Payment reminders can follow a schedule",
+      "benefit": "Accounting can let reminders go out on their own once the settings screen lands.",
+      "did": "The API stores a reminder schedule per customer and sends the reminders on time.",
+      "prep": {
+        "done": [
+          "Added the reminder schedule to the customer API, with validation of the intervals.",
+          "Added the daily job that sends the reminders that are due.",
+          "Left the settings screen for the next cycle; the endpoints are behind no flag."
+        ],
+        "work": [
+          {
+            "issue": {
+              "key": "APP-252",
+              "title": "Reminder schedule per customer",
+              "url": "https://linear.app/example/issue/APP-252"
+            },
+            "mrs": [
+              {
+                "ref": "!981",
+                "title": "Store and send scheduled reminders",
+                "url": "https://gitlab.com/example/api/-/merge_requests/981"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lint-rules",
+      "size": "minor",
+      "by": [
+        "alex.example",
+        "kim.example"
+      ],
+      "what": "Four more lint rules gate CI",
+      "benefit": "Missing alt text and leaked listeners are caught before review, not after release.",
+      "did": "Four lint rules moved from warning to error, each cleared across the codebase first.",
+      "prep": {
+        "done": [
+          "Cleared every finding of four lint rules across the codebase.",
+          "Moved the four rules from warning to error, one rule group per merge request.",
+          "Changed no behaviour."
+        ],
+        "work": [
+          {
+            "mrs": [
+              {
+                "ref": "!417",
+                "title": "Clear and enforce the alt text rule",
+                "url": "https://gitlab.com/example/app/-/merge_requests/417"
+              },
+              {
+                "ref": "!418",
+                "title": "Clear and enforce the two listener rules",
+                "url": "https://gitlab.com/example/app/-/merge_requests/418"
+              },
+              {
+                "ref": "!421",
+                "title": "Clear and enforce the sort compare rule",
+                "url": "https://gitlab.com/example/app/-/merge_requests/421"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

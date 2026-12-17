@@ -1,0 +1,11 @@
+{
+  "team": "APP",
+  "members": [
+    { "gitlab": "alex.example", "name": "Alex" },
+    { "gitlab": "sam.example", "name": "Sam" }
+  ],
+  "repos": ["~/code/webapp", "~/code/api"],
+  "reviewEnds": "last friday 15:00",
+  "devUrl": "https://dev.example.com",
+  "routeDirs": ["src/routes"]
+}
