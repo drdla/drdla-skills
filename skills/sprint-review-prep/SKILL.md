@@ -150,7 +150,7 @@ img/         the screenshots and avatar.png
 - `date`: the review date as `DD.MM.YY`.
 - `cycle`: the number of the current Linear cycle, from `list_cycles` with type "current" for the team most of the issues belong to.
 - `name`: the presenter's first name, from `git config user.name`.
-- `avatar`: `img/avatar.png`, downloaded from the `avatar_url` of `glab api user` with its size parameter set to `s=512`.
+- `people`: the presenter alone, as `id` (their GitLab username), `name` and `avatar`: `img/avatar.png`, downloaded from the `avatar_url` of `glab api user` with its size parameter set to `s=512`. The cover shows the avatar, and the list shows it beside the name.
 - `dev`: the `devUrl` setting.
 - `kpis`: three figures, as whole numbers; the cover counts each one up. Write their labels in title case, as below. **PRs** is the count of merge requests merged in the window, **Issues** the count of distinct Linear issues behind the entries, **Story Points** the sum of those issues' estimates.
 

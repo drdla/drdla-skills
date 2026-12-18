@@ -30,7 +30,15 @@ if (!/^\d{2}\.\d{2}\.\d{2}$/.test(data.date ?? '')) errors.push('date must look 
 if (!isText(data.name)) errors.push('name is missing');
 if (!(Number.isInteger(data.cycle) && data.cycle > 0)) warnings.push('cycle is missing, so the cover shows no cycle number');
 if (!/^https:\/\//.test(data.dev ?? '')) errors.push('dev must be an https URL');
-if (data.avatar && !existsSync(join(folder, data.avatar))) errors.push(`avatar file ${data.avatar} is missing`);
+if (!Array.isArray(data.people) || data.people.length === 0) errors.push('people is empty');
+const people = new Set();
+for (const person of data.people ?? []) {
+  if (!isText(person.id) || !isText(person.name)) errors.push('every person needs id and name');
+  if (person.avatar && !existsSync(join(folder, person.avatar))) errors.push(`avatar file ${person.avatar} is missing`);
+  people.add(person.id);
+}
+// A review of one person needs no presenters on its entries.
+const members = (data.people ?? []).filter((person) => !person.guest).length;
 if (!Array.isArray(data.kpis) || data.kpis.length !== 3) errors.push('kpis must hold three figures');
 else data.kpis.forEach((kpi, n) => { if (kpi.value === undefined || !isText(kpi.label)) errors.push(`kpis[${n}] needs value and label`); });
 if (!Array.isArray(data.items) || data.items.length === 0) errors.push('items is empty');
@@ -47,6 +55,8 @@ for (const item of data.items ?? []) {
   for (const text of [item.what, item.did, item.benefit]) {
     if (isText(text) && /\b[A-ZÄÖÜ]{2,}\b/.test(text.replace(/\b(DEV|CI|API|IBAN|XLSX|CSV|PDF|URL|UI|MUI|PO|ID)\b/g, ''))) warnings.push(`${at}: "${text.slice(0, 40)}…" contains a word in capitals`);
   }
+  if (members > 1 && (!Array.isArray(item.by) || item.by.length === 0)) warnings.push(`${at}: by is empty, so the stage does not say who presents it`);
+  for (const id of item.by ?? []) if (!people.has(id)) errors.push(`${at}: by names "${id}", who is not in people`);
   for (const route of item.demo ?? []) if (!route.startsWith('/')) errors.push(`${at}: demo route "${route}" must start with /`);
   for (const media of item.media ?? []) {
     const pair = media.before || media.after;
@@ -92,7 +102,7 @@ if (flag === '--inline') {
 }
 
 const images = new Set();
-if (data.avatar) images.add(data.avatar);
+for (const person of data.people) if (person.avatar) images.add(person.avatar);
 for (const item of data.items) for (const media of item.media ?? []) for (const name of [media.src, media.before, media.after]) if (name) images.add(`img/${name}`);
 const major = data.items.filter((item) => item.size === 'major').length;
 console.log(`OK: ${data.items.length} entries (${major} major, ${data.items.length - major} minor), ${images.size} images.`);

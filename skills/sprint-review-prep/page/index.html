@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Sprint Review Stage</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -90,6 +91,11 @@ kbd { font: 500 11px var(--mono); border: 1px solid var(--line); border-radius: 
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 -1px 0 rgb(0 0 0 / .12); }
 .badge .ico { width: 36px; height: 36px; flex: none; fill: currentColor; }
 .badge .ico .line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+/* Who presents the entry: small avatars that overlap like the ones on the cover, then the first names. */
+.by { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; min-width: 0; white-space: nowrap; font-size: 14px; color: var(--muted); }
+.by .faces { display: inline-flex; padding-left: 8px; }
+/* max-width: an image limited to its container's width would shrink, because the overlap makes the row narrower than one avatar. */
+.by .faces > * { box-sizing: border-box; flex: none; width: 32px; height: 32px; max-width: none; margin-left: -8px; border-radius: 50%; object-fit: cover; background: var(--minor-bg); border: 2px solid var(--bg); font-size: 11px; }
 .viewtoggle { flex: none; white-space: nowrap; border: 0; background: none; cursor: pointer; padding: 14px 28px; margin: -8px -12px -8px 0; border-radius: 6px; font-size: 12px; color: var(--muted); opacity: .7; }
 .viewtoggle:hover, .viewtoggle:focus-visible { opacity: 1; }
 .viewtoggle.back { display: inline-flex; align-items: center; gap: 8px; opacity: 1; margin: 0; padding: 8px 16px 8px 12px; border-radius: 99px; font-size: 14px; font-weight: 500; color: var(--accent-ink); background: var(--accent); }
@@ -216,7 +222,7 @@ a.url:hover { opacity: 1; text-decoration: underline; }
   .stage { padding: 0; }
   .rail footer { display: none; }
 }
-/* Cover: a cream opening screen in every theme. The space key, or a click on the hint at the bottom, plays the three figures in, fires confetti, then fades to the list. */
+/* Cover: a cream opening screen in every theme. The space key, or a click on the hint at the bottom, plays the three figures in, fires confetti, then fades to the list; space again skips to the list. */
 .cover { --c-ink: #1f1a14; --c-muted: #6f6659; position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #efe7da; color: var(--c-ink); color-scheme: light;
   display: grid; place-items: center; transition: opacity 1000ms ease; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .cover.out { opacity: 0; pointer-events: none; }
@@ -224,7 +230,15 @@ a.url:hover { opacity: 1; text-decoration: underline; }
 .cover-cycle:empty { display: none; }
 .cover-hero { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 36px; padding: 16px 24px;
   transition: transform 700ms cubic-bezier(.3, 0, .2, 1); }
-.cover-avatar { width: 168px; height: 168px; border-radius: 50%; background: #e2d8c8; outline: 3px solid #c8b9a1; outline-offset: 5px; }
+/* One avatar per person, each lying over the edge of the one before it. Each has a line around it at a small distance; the gap is painted in the cover's colour, so it also covers the avatar underneath. */
+.cover-avatars { --size: clamp(96px, 14vw, 168px); display: flex; justify-content: center; padding-left: calc(var(--size) * .2); }
+.cover-face { display: flex; position: relative; isolation: isolate; flex: none; margin-left: calc(var(--size) * -.2); }
+/* The shadow each avatar casts on the one below it: drawn on the lower avatar and cut to its circle, so none of it reaches the page. It starts at the upper avatar's outer line, whose centre is .8 of the size to the right. */
+.cover-face:not(:last-child)::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; pointer-events: none; --edge: calc(var(--size) / 2 + 8px);
+  background: radial-gradient(circle at calc(50% + var(--size) * .8) 50%, rgb(0 0 0 / .36) var(--edge), rgb(0 0 0 / .16) calc(var(--edge) + var(--size) * .045), rgb(0 0 0 / .05) calc(var(--edge) + var(--size) * .1), transparent calc(var(--edge) + var(--size) * .15)); }
+.cover-avatar { display: block; box-sizing: border-box; width: var(--size); height: var(--size); max-width: none; border-radius: 50%; object-fit: cover; background: #e2d8c8; box-shadow: 0 0 0 5px #efe7da, 0 0 0 8px #c8b9a1; }
+.cover-avatar.initials, .by .initials { display: inline-grid; place-items: center; font-weight: 600; text-transform: uppercase; }
+.cover-avatar.initials { font-size: calc(var(--size) * .34); color: var(--c-muted); }
 /* The cover's heading is set in a display serif: a quiet italic lead-in, then the name large. */
 .cover-who { --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif; display: flex; flex-direction: column; align-items: center; gap: 0; }
 .cover-by { font: italic 400 clamp(24px, 3vw, 36px)/1 var(--serif); color: var(--c-muted); }
@@ -248,7 +262,7 @@ a.url:hover { opacity: 1; text-decoration: underline; }
 <div class="cover" id="cover">
   <p class="cover-cycle" id="coverCycle"></p>
   <div class="cover-hero">
-    <img class="cover-avatar" id="coverAvatar" alt="" width="168" height="168">
+    <div class="cover-avatars" id="coverAvatars"></div>
     <span class="cover-who"><span class="cover-by">Shipped by</span><span class="cover-name" id="coverName"></span></span>
   </div>
   <dl class="cover-kpis" id="coverKpis"></dl>
@@ -271,7 +285,7 @@ a.url:hover { opacity: 1; text-decoration: underline; }
 <script id="inline-data" type="application/json"></script>
 
 <script>
-// Everything specific to one review lives in data.json next to this page; see the sprint-review-prep skill for its shape.
+// Everything specific to one review lives in data.json next to this page; see the sprint-review-prep and sprint-review-prep-team skills for its shape.
 let DATA = { items: [] };
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const HOW = { demo: 'Live demo', compare: 'Before / after', mention: 'Mention' };
@@ -364,6 +378,17 @@ function prepHtml(i) {
   return `<div class="prep">${columns.filter(Boolean).map(c => `<div class="prepcol">${c}</div>`).join('')}</div>`;
 }
 
+// A person is shown by their avatar, or by their initials when they have none.
+const initials = name => name.split(/\s+/).map(word => word[0]).join('').slice(0, 2);
+const faceHtml = (person, cls = '') => person.avatar ? `<img class="${cls}" src="${person.avatar}" alt="">` : `<span class="${cls} initials" aria-hidden="true">${initials(person.name)}</span>`;
+const person = id => DATA.people.find(p => p.id === id);
+const names = people => people.length < 2 ? people.join('') : people.slice(0, -1).join(', ') + ' & ' + people.at(-1);
+
+function byHtml(i) {
+  const people = (i.by ?? []).map(person).filter(Boolean);
+  return people.length ? `<span class="by"><span class="faces">${people.map(p => faceHtml(p)).join('')}</span><span>${names(people.map(p => p.name))}</span></span>` : '';
+}
+
 function demoHtml(i) {
   if (!i.demo?.length) return '';
   // The stage links to the first route only; the notes list every route when there are several.
@@ -379,6 +404,7 @@ function renderStage(morph) {
   const from = oldFrame && { frame: oldFrame, width: oldBox.offsetWidth, height: oldFrame.offsetHeight, tint: oldBox.querySelector('.glow').style.backgroundColor };
   stage.innerHTML = `<div class="top">
       <div class="chips">${i.size === 'major' ? `<span class="badge">${TROPHY}Major Change</span>` : `<span class="chip minor">Minor Change</span>`}${demoHtml(i)}</div>
+      ${byHtml(i)}
       <button class="viewtoggle${state.view === 'prep' ? ' back' : ''}" data-view="${state.view === 'present' ? 'prep' : 'present'}" aria-pressed="${state.view === 'prep'}">${state.view === 'present' ? 'Notes' : '<span class="msym" aria-hidden="true">arrow_back</span>Back to presenting'}</button>
     </div>
     <h2 class="did">${i.did}</h2>
@@ -555,10 +581,14 @@ document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (cover.isConnected && !cover.classList.contains('out')) {
     if (e.key === 'Escape') leaveCover();
-    else if ((e.key === 'Enter' || e.key === ' ') && e.target !== coverStart) { e.preventDefault(); playCover(); }
+    else if (e.key === 'Enter' || e.key === ' ') {
+      // The first press starts the intro, a second one skips it. A held key repeats, which must not count as a second press.
+      if (cover.dataset.state) { e.preventDefault(); if (!e.repeat) leaveCover(); }
+      else if (e.target !== coverStart) { e.preventDefault(); playCover(); }
+    }
     return;
   }
-  if (intro && e.key === ' ') { e.preventDefault(); intro.skip(); return; }
+  if (intro && e.key === ' ') { e.preventDefault(); if (!e.repeat) intro.skip(); return; }
   const n = DATA.items.findIndex(i => i.id === state.id), ba = stage.querySelector('.ba');
   const ordered = [...DATA.items.filter(i => i.size === 'major'), ...DATA.items.filter(i => i.size === 'minor')];
   const at = ordered.findIndex(i => i.id === state.id);
@@ -689,13 +719,15 @@ async function init() {
   DATA.items.forEach(i => { i.media ??= []; i.prep ??= { work: [] }; i.how = i.demo?.length ? 'demo' : i.media.some(m => m.before) ? 'compare' : 'mention'; });
   document.getElementById('date').textContent = DATA.date;
   document.getElementById('who').textContent = 'Shipped by ' + DATA.name;
-  const avatar = document.getElementById('avatar');
-  if (DATA.avatar) avatar.src = DATA.avatar; else avatar.hidden = true;
   document.getElementById('kpis').innerHTML = DATA.kpis.map(k => `<div><dd>${k.value}</dd><dt>${k.label}</dt></div>`).join('');
   document.getElementById('coverCycle').textContent = DATA.cycle ? 'Cycle ' + DATA.cycle : '';
   document.getElementById('coverName').textContent = DATA.name;
-  const coverAvatar = document.getElementById('coverAvatar');
-  if (DATA.avatar) coverAvatar.src = DATA.avatar; else coverAvatar.hidden = true;
+  DATA.people ??= [];
+  // A review of one person also shows their avatar beside the name in the list.
+  const team = DATA.people.filter(p => !p.guest), avatar = document.getElementById('avatar');
+  if (team.length === 1 && team[0].avatar) avatar.src = team[0].avatar; else avatar.hidden = true;
+  // Guests show up on their entries; the cover is the team.
+  document.getElementById('coverAvatars').innerHTML = team.map(p => `<span class="cover-face">${faceHtml(p, 'cover-avatar')}</span>`).join('');
   document.getElementById('coverKpis').innerHTML = DATA.kpis.map(k => `<div><dd data-value="${k.value}" aria-label="${k.value}">${Number.isInteger(k.value) ? 0 : k.value}</dd><dt>${k.label}</dt></div>`).join('');
   // A link to one entry opens on that entry, without the cover.
   if (location.hash.length > 1) cover.remove();

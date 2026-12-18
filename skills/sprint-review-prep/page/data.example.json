@@ -2,7 +2,7 @@
   "date": "06.03.26",
   "cycle": 12,
   "name": "Alex",
-  "avatar": "img/avatar.png",
+  "people": [{ "id": "alex", "name": "Alex", "avatar": "img/avatar.png" }],
   "dev": "https://dev.example.com",
   "kpis": [
     { "value": 9, "label": "PRs" },
